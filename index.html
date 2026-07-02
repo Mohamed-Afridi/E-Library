@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Biblioverse — Your 3D Animated E-Library</title>
+  <meta name="description" content="Biblioverse is an immersive 3D animated E-Library for discovering, reading, and organizing your personal book collection. Browse thousands of books with stunning 3D animations." />
+  <meta name="keywords" content="e-library, books, reading, 3D library, book management, digital library" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/main.css" />
+  <link rel="stylesheet" href="styles/animations.css" />
+  <!-- Tailwind CSS v3 Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: ['attribute', '[data-theme="dark"]'],
+      theme: {
+        extend: {
+          fontFamily: {
+            sans:    ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Playfair Display', 'Georgia', 'serif'],
+          },
+          colors: {
+            accent:  { DEFAULT: '#7c3aed', light: '#a78bfa', dark: '#5b21b6' },
+            gold:    { DEFAULT: '#f59e0b', light: '#fcd34d' },
+            surface: { DEFAULT: '#0f0f1a', card: '#1a1a2e', border: '#2a2a4a' },
+          },
+          animation: {
+            'float':       'float 6s ease-in-out infinite',
+            'shimmer':     'shimmer 2s linear infinite',
+            'spin-slow':   'spin 8s linear infinite',
+            'pulse-glow':  'pulseGlow 2s ease-in-out infinite',
+          },
+          keyframes: {
+            float:      { '0%,100%': { transform: 'translateY(0px)' }, '50%': { transform: 'translateY(-20px)' } },
+            shimmer:    { '0%': { backgroundPosition: '-200% 0' }, '100%': { backgroundPosition: '200% 0' } },
+            pulseGlow:  { '0%,100%': { boxShadow: '0 0 20px #7c3aed66' }, '50%': { boxShadow: '0 0 40px #7c3aedcc' } },
+          },
+        },
+      },
+    }
+  </script>
+</head>
+<body>
+
+<!-- ===== CURSOR GLOW ===== -->
+<div id="cursor-glow" aria-hidden="true"></div>
+<div id="cursor-dot" aria-hidden="true"></div>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar" id="navbar" role="navigation" aria-label="Main navigation">
+  <div class="nav-container">
+    <a href="#" class="nav-logo" id="nav-logo-link">
+      <span class="logo-icon">📚</span>
+      <span class="logo-text">Biblio<span class="logo-accent">verse</span></span>
+    </a>
+
+    <ul class="nav-links" id="nav-links" role="list">
+      <li><a href="#browse" class="nav-link" id="nav-browse">Browse</a></li>
+      <li><a href="#features" class="nav-link" id="nav-features">Features</a></li>
+      <li><a href="#dashboard" class="nav-link" id="nav-dashboard">My Library</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark/light theme" title="Toggle theme">
+        <span class="theme-icon sun">☀️</span>
+        <span class="theme-icon moon">🌙</span>
+      </button>
+      <button class="btn btn-ghost" id="btn-login" aria-label="Open login modal">Sign In</button>
+      <button class="btn btn-primary" id="btn-signup" aria-label="Open signup modal">Join Free</button>
+    </div>
+
+    <button class="nav-hamburger" id="nav-hamburger" aria-label="Toggle mobile menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ===== MOBILE MENU ===== -->
+<div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+  <ul role="list">
+    <li><a href="#browse" class="nav-link" id="mob-browse">Browse</a></li>
+    <li><a href="#features" class="nav-link" id="mob-features">Features</a></li>
+    <li><a href="#dashboard" class="nav-link" id="mob-dashboard">My Library</a></li>
+    <li><button class="btn btn-ghost w-full" id="mob-login">Sign In</button></li>
+    <li><button class="btn btn-primary w-full" id="mob-signup">Join Free</button></li>
+  </ul>
+</div>
+
+<!-- ===== HERO SECTION ===== -->
+<section class="hero" id="hero" aria-label="Hero section">
+  <canvas id="three-canvas" aria-hidden="true"></canvas>
+
+  <div class="hero-particles" id="particles" aria-hidden="true"></div>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      <span>10,000+ Books Available</span>
+    </div>
+
+    <h1 class="hero-title">
+      <span class="title-line line-1">Discover.</span>
+      <span class="title-line line-2">Read.</span>
+      <span class="title-line line-3">Organize.</span>
+    </h1>
+
+    <p class="hero-subtitle" id="hero-subtitle">
+      Your immersive digital library. Browse thousands of titles, bookmark favourites,
+      and manage your personal collection — all in one stunning experience.
+    </p>
+
+    <div class="hero-cta">
+      <a href="#browse" class="btn btn-primary btn-large btn-glow" id="hero-cta-browse">
+        <span class="btn-icon">🔍</span>
+        <span>Browse Library</span>
+        <span class="btn-shimmer"></span>
+      </a>
+      <a href="#dashboard" class="btn btn-ghost btn-large" id="hero-cta-dashboard">
+        <span>My Dashboard →</span>
+      </a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat-item" id="stat-books">
+        <span class="stat-num" data-target="10000">0</span>
+        <span class="stat-label">Books</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item" id="stat-readers">
+        <span class="stat-num" data-target="5000">0</span>
+        <span class="stat-label">Readers</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item" id="stat-genres">
+        <span class="stat-num" data-target="48">0</span>
+        <span class="stat-label">Genres</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-scroll" id="hero-scroll" aria-label="Scroll indicator">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ===== MARQUEE STRIP ===== -->
+<div class="marquee-strip" aria-hidden="true">
+  <div class="marquee-track">
+    <span>📖 Fiction</span><span>🚀 Sci-Fi</span><span>🕵️ Mystery</span><span>💡 Non-Fiction</span>
+    <span>🏛️ History</span><span>🧪 Science</span><span>🎭 Drama</span><span>🌍 Adventure</span>
+    <span>💻 Technology</span><span>🎨 Art</span><span>🧘 Self-Help</span><span>🔮 Fantasy</span>
+    <span>📖 Fiction</span><span>🚀 Sci-Fi</span><span>🕵️ Mystery</span><span>💡 Non-Fiction</span>
+    <span>🏛️ History</span><span>🧪 Science</span><span>🎭 Drama</span><span>🌍 Adventure</span>
+    <span>💻 Technology</span><span>🎨 Art</span><span>🧘 Self-Help</span><span>🔮 Fantasy</span>
+  </div>
+</div>
+
+<!-- ===== FEATURES SECTION ===== -->
+<section class="features" id="features" aria-labelledby="features-heading">
+  <div class="section-container">
+    <div class="section-header reveal-up">
+      <span class="section-label">Why Biblioverse</span>
+      <h2 class="section-title" id="features-heading">A New Era of Reading</h2>
+      <p class="section-desc">Everything you need for an extraordinary library experience</p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card reveal-up" id="feat-3d" tabindex="0">
+        <div class="feature-icon-wrap">
+          <div class="feature-icon">🌐</div>
+        </div>
+        <h3>3D Immersive UI</h3>
+        <p>Real-time 3D book animations powered by Three.js bring your library to life</p>
+      </div>
+
+      <div class="feature-card reveal-up" id="feat-search" tabindex="0">
+        <div class="feature-icon-wrap">
+          <div class="feature-icon">⚡</div>
+        </div>
+        <h3>Instant Search</h3>
+        <p>Live filtering with smooth animations — find any book in milliseconds</p>
+      </div>
+
+      <div class="feature-card reveal-up" id="feat-bookmark" tabindex="0">
+        <div class="feature-icon-wrap">
+          <div class="feature-icon">🔖</div>
+        </div>
+        <h3>Smart Bookmarks</h3>
+        <p>Save and organize books with satisfying micro-animations and persistent storage</p>
+      </div>
+
+      <div class="feature-card reveal-up" id="feat-dark" tabindex="0">
+        <div class="feature-icon-wrap">
+          <div class="feature-icon">🎨</div>
+        </div>
+        <h3>Dark / Light Mode</h3>
+        <p>Seamless theme switching with fluid color transitions to match your mood</p>
+      </div>
+
+      <div class="feature-card reveal-up" id="feat-offline" tabindex="0">
+        <div class="feature-icon-wrap">
+          <div class="feature-icon">💾</div>
+        </div>
+        <h3>Offline Library</h3>
+        <p>Your personal collection persists locally — accessible even without internet</p>
+      </div>
+
+      <div class="feature-card reveal-up" id="feat-responsive" tabindex="0">
+        <div class="feature-icon-wrap">
+          <div class="feature-icon">📱</div>
+        </div>
+        <h3>Fully Responsive</h3>
+        <p>Flawless experience across every device — phone, tablet, or desktop</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== BROWSE SECTION ===== -->
+<section class="browse-section" id="browse" aria-labelledby="browse-heading">
+  <div class="section-container">
+    <div class="section-header reveal-up">
+      <span class="section-label">Explore Collection</span>
+      <h2 class="section-title" id="browse-heading">Browse Books</h2>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="search-bar-wrap reveal-up">
+      <div class="search-bar" id="search-bar">
+        <span class="search-icon">🔍</span>
+        <input
+          type="search"
+          id="search-input"
+          placeholder="Search by title, author, or genre..."
+          aria-label="Search books"
+          autocomplete="off"
+        />
+        <span class="search-clear" id="search-clear" aria-label="Clear search" role="button" tabindex="0">✕</span>
+      </div>
+    </div>
+
+    <div class="filter-chips reveal-up" id="filter-chips" role="group" aria-label="Filter by category">
+      <button class="chip active" data-filter="all" id="chip-all">All</button>
+      <button class="chip" data-filter="fiction" id="chip-fiction">📖 Fiction</button>
+      <button class="chip" data-filter="sci-fi" id="chip-scifi">🚀 Sci-Fi</button>
+      <button class="chip" data-filter="mystery" id="chip-mystery">🕵️ Mystery</button>
+      <button class="chip" data-filter="non-fiction" id="chip-nonfiction">💡 Non-Fiction</button>
+      <button class="chip" data-filter="fantasy" id="chip-fantasy">🔮 Fantasy</button>
+      <button class="chip" data-filter="history" id="chip-history">🏛️ History</button>
+      <button class="chip" data-filter="science" id="chip-science">🧪 Science</button>
+      <button class="chip" data-filter="self-help" id="chip-selfhelp">🧘 Self-Help</button>
+    </div>
+
+    <!-- Book Grid -->
+    <div class="books-grid" id="books-grid" aria-label="Book collection" aria-live="polite">
+      <!-- Books injected by JS -->
+    </div>
+
+    <div class="no-results hidden" id="no-results" role="status" aria-live="assertive">
+      <span class="no-results-icon">📭</span>
+      <p>No books found. Try a different search or filter.</p>
+    </div>
+
+    <div class="load-more-wrap">
+      <button class="btn btn-ghost btn-large" id="load-more-btn">Load More Books</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DASHBOARD SECTION ===== -->
+<section class="dashboard-section" id="dashboard" aria-labelledby="dashboard-heading">
+  <div class="section-container">
+    <div class="section-header reveal-up">
+      <span class="section-label">Your Space</span>
+      <h2 class="section-title" id="dashboard-heading">My Library</h2>
+    </div>
+
+    <!-- Auth gate -->
+    <div class="auth-gate" id="auth-gate">
+      <div class="auth-gate-content reveal-up">
+        <div class="auth-gate-icon">🔐</div>
+        <h3>Sign in to access your library</h3>
+        <p>Create a free account to save books, bookmark favourites, and track your reading.</p>
+        <div class="auth-gate-actions">
+          <button class="btn btn-primary" id="gate-signin">Sign In</button>
+          <button class="btn btn-ghost" id="gate-signup">Create Account</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dashboard Content (shown when logged in) -->
+    <div class="dashboard-content hidden" id="dashboard-content">
+      <div class="dashboard-header">
+        <div class="user-welcome">
+          <div class="user-avatar" id="user-avatar">📚</div>
+          <div>
+            <h3 id="user-name">Welcome back!</h3>
+            <p id="user-stats-text">Loading your library...</p>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btn-logout">Sign Out</button>
+      </div>
+
+      <div class="dashboard-tabs">
+        <button class="tab-btn active" data-tab="saved" id="tab-saved">
+          📚 My Books <span class="tab-badge" id="saved-count">0</span>
+        </button>
+        <button class="tab-btn" data-tab="bookmarks" id="tab-bookmarks">
+          🔖 Bookmarks <span class="tab-badge" id="bookmark-count">0</span>
+        </button>
+      </div>
+
+      <div class="tab-content active" id="tab-saved-content">
+        <div class="dashboard-books-grid" id="saved-books-grid" aria-label="Saved books" aria-live="polite">
+          <!-- Injected by JS -->
+        </div>
+        <div class="empty-state hidden" id="saved-empty">
+          <span>📂</span>
+          <p>No books saved yet. Browse and add some!</p>
+        </div>
+      </div>
+
+      <div class="tab-content" id="tab-bookmarks-content">
+        <div class="dashboard-books-grid" id="bookmarked-books-grid" aria-label="Bookmarked books" aria-live="polite">
+          <!-- Injected by JS -->
+        </div>
+        <div class="empty-state hidden" id="bookmark-empty">
+          <span>🔖</span>
+          <p>No bookmarks yet. Mark books to read later!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer" role="contentinfo">
+  <div class="footer-container">
+    <div class="footer-brand">
+      <a href="#" class="nav-logo" id="footer-logo">
+        <span class="logo-icon">📚</span>
+        <span class="logo-text">Biblio<span class="logo-accent">verse</span></span>
+      </a>
+      <p>Your immersive 3D digital library. Discover, organize, and fall in love with books again.</p>
+    </div>
+    <div class="footer-links">
+      <div class="footer-col">
+        <h4>Library</h4>
+        <ul>
+          <li><a href="#browse" id="footer-browse">Browse All</a></li>
+          <li><a href="#" id="footer-new">New Arrivals</a></li>
+          <li><a href="#" id="footer-popular">Popular</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Account</h4>
+        <ul>
+          <li><a href="#dashboard" id="footer-dashboard">Dashboard</a></li>
+          <li><button class="link-btn" id="footer-login">Sign In</button></li>
+          <li><button class="link-btn" id="footer-signup">Sign Up</button></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 Biblioverse. Built with ❤️ using HTML, CSS, JS & Three.js</p>
+  </div>
+</footer>
+
+<!-- ===== AUTH MODAL ===== -->
+<div class="modal-overlay" id="auth-modal-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="auth-modal" id="auth-modal">
+    <button class="modal-close" id="modal-close" aria-label="Close modal">✕</button>
+
+    <div class="auth-flip-container" id="auth-flip-container">
+      <!-- Login Front -->
+      <div class="auth-face auth-login" id="auth-login-face">
+        <div class="auth-modal-header">
+          <span class="auth-modal-icon">🔑</span>
+          <h2 id="modal-title">Welcome Back</h2>
+          <p>Sign in to your Biblioverse account</p>
+        </div>
+
+        <form class="auth-form" id="login-form" novalidate>
+          <div class="form-group">
+            <label for="login-email">Email Address</label>
+            <div class="input-wrap">
+              <span class="input-icon">✉️</span>
+              <input type="email" id="login-email" name="email" placeholder="you@example.com" required autocomplete="email" />
+            </div>
+            <span class="form-error" id="login-email-error"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <div class="input-wrap">
+              <span class="input-icon">🔒</span>
+              <input type="password" id="login-password" name="password" placeholder="Your password" required autocomplete="current-password" />
+              <button type="button" class="toggle-pw" id="login-pw-toggle" aria-label="Toggle password visibility">👁</button>
+            </div>
+            <span class="form-error" id="login-password-error"></span>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-full btn-lg" id="login-submit">
+            <span class="btn-text">Sign In</span>
+            <span class="btn-loader hidden">⟳</span>
+          </button>
+        </form>
+
+        <p class="auth-switch">Don't have an account?
+          <button class="link-btn" id="switch-to-signup">Create one →</button>
+        </p>
+      </div>
+
+      <!-- Signup Back -->
+      <div class="auth-face auth-signup" id="auth-signup-face">
+        <div class="auth-modal-header">
+          <span class="auth-modal-icon">✨</span>
+          <h2>Join Biblioverse</h2>
+          <p>Create your free account today</p>
+        </div>
+
+        <form class="auth-form" id="signup-form" novalidate>
+          <div class="form-group">
+            <label for="signup-name">Full Name</label>
+            <div class="input-wrap">
+              <span class="input-icon">👤</span>
+              <input type="text" id="signup-name" name="name" placeholder="Your full name" required autocomplete="name" />
+            </div>
+            <span class="form-error" id="signup-name-error"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="signup-email">Email Address</label>
+            <div class="input-wrap">
+              <span class="input-icon">✉️</span>
+              <input type="email" id="signup-email" name="email" placeholder="you@example.com" required autocomplete="email" />
+            </div>
+            <span class="form-error" id="signup-email-error"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="signup-password">Password</label>
+            <div class="input-wrap">
+              <span class="input-icon">🔒</span>
+              <input type="password" id="signup-password" name="password" placeholder="Minimum 8 characters" required autocomplete="new-password" />
+              <button type="button" class="toggle-pw" id="signup-pw-toggle" aria-label="Toggle password visibility">👁</button>
+            </div>
+            <span class="form-error" id="signup-password-error"></span>
+            <div class="pw-strength" id="pw-strength" aria-label="Password strength">
+              <div class="pw-bar" id="pw-bar"></div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-full btn-lg" id="signup-submit">
+            <span class="btn-text">Create Account</span>
+            <span class="btn-loader hidden">⟳</span>
+          </button>
+        </form>
+
+        <p class="auth-switch">Already have an account?
+          <button class="link-btn" id="switch-to-login">Sign in →</button>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOAST NOTIFICATIONS ===== -->
+<div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+<!-- ===== BOOK DETAIL MODAL ===== -->
+<div class="modal-overlay" id="book-modal-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="book-modal-title">
+  <div class="book-modal" id="book-modal">
+    <button class="modal-close" id="book-modal-close" aria-label="Close book details">✕</button>
+    <div class="book-modal-content" id="book-modal-content">
+      <!-- Injected by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<script src="scripts/books.js"></script>
+<script src="scripts/three-scene.js"></script>
+<script src="scripts/auth.js"></script>
+<script src="scripts/library.js"></script>
+<script src="scripts/animations.js"></script>
+<script src="scripts/app.js"></script>
+</body>
+</html>

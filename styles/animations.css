@@ -1,0 +1,321 @@
+/* ============================================================
+   BIBLIOVERSE — ANIMATIONS CSS
+   Keyframes, GSAP helpers, scroll reveals, micro-animations
+   ============================================================ */
+
+/* ==============================
+   BOOK CARD 3D TILT HELPERS
+   ============================== */
+.book-card {
+  transform-origin: center bottom;
+  will-change: transform;
+}
+
+/* ==============================
+   FLOATING BOOKS (Hero)
+   ============================== */
+@keyframes floatBook {
+  0%,100% { transform: translateY(0px)   rotate(var(--rot, 0deg)); }
+  33%      { transform: translateY(-18px) rotate(calc(var(--rot, 0deg) + 3deg)); }
+  66%      { transform: translateY(-8px)  rotate(calc(var(--rot, 0deg) - 2deg)); }
+}
+@keyframes floatBookReverse {
+  0%,100% { transform: translateY(0px)   rotate(var(--rot, 0deg)); }
+  33%      { transform: translateY(-12px) rotate(calc(var(--rot, 0deg) - 3deg)); }
+  66%      { transform: translateY(-22px) rotate(calc(var(--rot, 0deg) + 2deg)); }
+}
+
+/* ==============================
+   HERO TITLE ENTRANCE
+   ============================== */
+@keyframes titleReveal {
+  0%   { opacity: 0; transform: translateY(60px) skewY(3deg); filter: blur(4px); }
+  100% { opacity: 1; transform: translateY(0)    skewY(0deg); filter: blur(0);   }
+}
+
+/* ==============================
+   GLOWING PULSE
+   ============================== */
+@keyframes glowPulse {
+  0%,100% { box-shadow: 0 0 20px rgba(124,58,237,0.4), 0 0 40px rgba(124,58,237,0.2); }
+  50%      { box-shadow: 0 0 40px rgba(124,58,237,0.7), 0 0 80px rgba(124,58,237,0.3); }
+}
+
+/* ==============================
+   SPIN / ORBIT
+   ============================== */
+@keyframes orbitSlow {
+  to { transform: rotate(360deg); }
+}
+
+/* ==============================
+   BADGE DOT RIPPLE
+   ============================== */
+.badge-dot::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--emerald);
+  animation: ripple 2s ease-out infinite;
+}
+.badge-dot { position: relative; }
+@keyframes ripple {
+  0%   { transform: scale(1);  opacity: 0.6; }
+  100% { transform: scale(3);  opacity: 0;   }
+}
+
+/* ==============================
+   SHIMMER LOADING SKELETON
+   ============================== */
+@keyframes skeletonShimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--card) 25%,
+    rgba(255,255,255,0.04) 50%,
+    var(--card) 75%
+  );
+  background-size: 800px 100%;
+  animation: skeletonShimmer 1.5s infinite;
+  border-radius: var(--radius-md);
+}
+
+/* ==============================
+   STAT NUMBER COUNTUP
+   ============================== */
+.stat-num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* ==============================
+   BOOK ACTION MICRO ANIMATIONS
+   ============================== */
+@keyframes bookFlyToShelf {
+  0%   { transform: scale(1)    translate(0,0)       rotate(0deg);   opacity: 1; }
+  30%  { transform: scale(1.2)  translate(-10px,-20px) rotate(-15deg); opacity: 1; }
+  60%  { transform: scale(0.8)  translate(20px,-60px)  rotate(10deg);  opacity: 0.7; }
+  100% { transform: scale(0.3)  translate(60px,-120px) rotate(30deg);  opacity: 0; }
+}
+@keyframes bookmarkRibbon {
+  0%   { transform: scaleY(0); transform-origin: top; }
+  60%  { transform: scaleY(1.2); }
+  80%  { transform: scaleY(0.9); }
+  100% { transform: scaleY(1); transform-origin: top; }
+}
+.fly-animation {
+  animation: bookFlyToShelf 0.7s cubic-bezier(0.4,0,0.2,1) forwards;
+  pointer-events: none;
+}
+.bookmark-anim {
+  animation: bookmarkRibbon 0.5s cubic-bezier(0.34,1.56,0.64,1) forwards;
+}
+
+/* ==============================
+   PAGE TRANSITION
+   ============================== */
+.page-transition-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--accent);
+  z-index: 9000;
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+}
+
+/* ==============================
+   SCROLL PROGRESS BAR
+   ============================== */
+.scroll-progress {
+  position: fixed;
+  top: 0; left: 0;
+  height: 3px;
+  background: var(--grad-accent);
+  z-index: 1100;
+  width: 0%;
+  transition: width 0.1s linear;
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+
+/* ==============================
+   FEATURE CARD HOVER GLOW EFFECT
+   ============================== */
+.feature-card::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: var(--grad-accent);
+  z-index: -1;
+  opacity: 0;
+  transition: opacity var(--t-med);
+  filter: blur(12px);
+}
+.feature-card:hover::after { opacity: 0.3; }
+
+/* ==============================
+   CHIP SLIDE INDICATOR
+   ============================== */
+.chip { position: relative; }
+.chip.active::after {
+  content: '';
+  position: absolute;
+  bottom: -2px; left: 50%;
+  transform: translateX(-50%);
+  width: 6px; height: 6px;
+  background: #fff;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+/* ==============================
+   LOADING SPINNER (global)
+   ============================== */
+.spinner {
+  width: 40px; height: 40px;
+  border: 3px solid rgba(124,58,237,0.2);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  margin: 0 auto;
+}
+
+/* ==============================
+   DASHBOARD CAROUSEL (3D perspective)
+   ============================== */
+.carousel-track {
+  display: flex;
+  gap: 1.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 1rem 0.5rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent) transparent;
+  perspective: 1000px;
+}
+.carousel-track .book-card {
+  scroll-snap-align: start;
+  flex-shrink: 0;
+  width: 180px;
+}
+
+/* ==============================
+   NAVBAR SCROLL SHRINK
+   ============================== */
+.navbar { transition: height 0.3s ease, background 0.3s ease, box-shadow 0.3s ease; }
+.navbar.scrolled { --nav-h: 60px; }
+
+/* ==============================
+   LIGHT MODE ADJUSTMENTS
+   ============================== */
+[data-theme="light"] .book-card:hover {
+  box-shadow: 0 20px 50px rgba(100,80,200,0.2), 0 0 20px rgba(124,58,237,0.15);
+}
+[data-theme="light"] .feature-card:hover {
+  box-shadow: 0 8px 30px rgba(100,80,200,0.15);
+}
+[data-theme="light"] .skeleton {
+  background: linear-gradient(
+    90deg,
+    #f0eeff 25%,
+    rgba(124,58,237,0.05) 50%,
+    #f0eeff 75%
+  );
+  background-size: 800px 100%;
+  animation: skeletonShimmer 1.5s infinite;
+}
+
+/* ==============================
+   REDUCED MOTION SUPPORT
+   ============================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .marquee-track  { animation: none; }
+  .scroll-line    { animation: none; }
+  .badge-dot::after { animation: none; }
+}
+
+/* ==============================
+   3D BOOK SPINE EFFECT on cards
+   ============================== */
+.book-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 6px;
+  background: rgba(0,0,0,0.3);
+  z-index: 1;
+  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+  transition: width var(--t-med);
+}
+.book-card:hover::before { width: 10px; }
+
+/* ==============================
+   INTERACTIVE HOVER LINE (nav)
+   ============================== */
+@keyframes navLinkReveal {
+  from { width: 0; }
+  to   { width: 100%; }
+}
+
+/* ==============================
+   BOOK MODAL OPEN ANIMATION
+   ============================== */
+@keyframes modalScale {
+  from { opacity: 0; transform: scale(0.85) translateY(30px); }
+  to   { opacity: 1; transform: scale(1)    translateY(0); }
+}
+
+/* ==============================
+   PARTICLE STYLES
+   ============================== */
+.particle-dot {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: particleFloat var(--dur) ease-in-out infinite var(--delay);
+}
+@keyframes particleFloat {
+  0%,100% { transform: translateY(0) translateX(0) scale(1);   opacity: 0.2; }
+  50%      { transform: translateY(-40px) translateX(20px) scale(1.2); opacity: 0.5; }
+}
+
+/* ==============================
+   BOOK COVER SHIMMER (hover)
+   ============================== */
+.book-cover::after {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.5s ease;
+  z-index: 3;
+}
+.book-card:hover .book-cover::after { left: 150%; }
+
+/* ==============================
+   ACTIVE STATES (accessibility)
+   ============================== */
+.btn:focus-visible,
+.chip:focus-visible,
+.book-action-btn:focus-visible,
+.nav-link:focus-visible,
+.tab-btn:focus-visible,
+.modal-close:focus-visible {
+  outline: 2px solid var(--accent-light);
+  outline-offset: 3px;
+  border-radius: inherit;
+}
